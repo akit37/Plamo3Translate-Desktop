@@ -1,6 +1,23 @@
+import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { DEFAULT_MODEL } from './languages'
 
-const BASE = import.meta.env.VITE_OLLAMA_BASE ?? '/ollama'
+function isTauri(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
+/** Vite browser uses `/ollama` proxy; Tauri talks to Ollama directly. */
+function ollamaBase(): string {
+  if (import.meta.env.VITE_OLLAMA_BASE) return import.meta.env.VITE_OLLAMA_BASE
+  if (isTauri() || import.meta.env.PROD) return 'http://127.0.0.1:11434'
+  return '/ollama'
+}
+
+async function ollamaFetch(input: string, init?: RequestInit): Promise<Response> {
+  if (isTauri()) {
+    return tauriFetch(input, init)
+  }
+  return fetch(input, init)
+}
 
 export type OllamaStatus = {
   ok: boolean
@@ -38,7 +55,9 @@ function systemPrompt(opts: TranslateOptions): string {
 
 export async function checkOllama(): Promise<OllamaStatus> {
   try {
-    const res = await fetch(`${BASE}/api/tags`, { signal: AbortSignal.timeout(3000) })
+    const res = await ollamaFetch(`${ollamaBase()}/api/tags`, {
+      signal: AbortSignal.timeout(3000),
+    })
     if (!res.ok) {
       return { ok: false, models: [], hasTranslateModel: false, error: `Ollama HTTP ${res.status}` }
     }
@@ -60,7 +79,7 @@ export async function checkOllama(): Promise<OllamaStatus> {
 
 export async function translateText(opts: TranslateOptions): Promise<string> {
   const model = opts.model ?? DEFAULT_MODEL
-  const res = await fetch(`${BASE}/v1/chat/completions`, {
+  const res = await ollamaFetch(`${ollamaBase()}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: opts.signal,

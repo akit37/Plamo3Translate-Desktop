@@ -29,7 +29,7 @@ export default function App() {
       <aside className="rail">
         <div className="brand">
           <span className="brand-mark">PLaMo</span>
-          <span className="brand-sub">Translate Desktop</span>
+          <span className="brand-sub">PLaMo3Translate-Desktop</span>
         </div>
         <nav className="nav">
           <button type="button" className={tab === 'translate' ? 'active' : ''} onClick={() => setTab('translate')}>
@@ -43,7 +43,7 @@ export default function App() {
           </button>
         </nav>
         <p className="rail-note">Built with PLaMo</p>
-        <p className="rail-note subtle">Web UI · Ollama</p>
+        <p className="rail-note subtle">Desktop · Ollama</p>
       </aside>
       <main className="main">
         <StatusBar status={status} refreshing={refreshing} onRefresh={() => void refresh()} />

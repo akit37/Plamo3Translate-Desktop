@@ -1,13 +1,13 @@
-# PLaMo Translate Desktop
+# PLaMo3Translate-Desktop
 
 **Built with PLaMo**
 
-Mac 向けのローカル翻訳フロントエンド（Web UI）です。翻訳モデルには Preferred Networks の
+Mac 向けのローカル翻訳フロントエンド（Web UI / Tauri）です。翻訳モデルには Preferred Networks の
 [PLaMo 3 Translate](https://plamo.preferredai.jp/)（GGUF / Ollama）を使います。
 
 テキスト・隣席チャット・セミナー向け逐次通訳を、できるだけ端末内（Ollama）で完結させることを目指しています。
 
-> 音声の聞き取り（Web Speech API）はブラウザ実装に依存し、多くの環境ではクラウド側の音声認識になります。翻訳そのものは Ollama 上の PLaMo でローカル実行します。
+> 音声の聞き取り（Web Speech API）はブラウザ／WebView 実装に依存し、多くの環境ではクラウド側の音声認識になります。翻訳そのものは Ollama 上の PLaMo でローカル実行します。
 
 ## Features
 
@@ -17,18 +17,22 @@ Mac 向けのローカル翻訳フロントエンド（Web UI）です。翻訳�
 
 ## Screenshots
 
-![PLaMo Translate Desktop](docs/screenshot.png)
+![PLaMo3Translate-Desktop](docs/screenshot.png)
 
-## Requirements
+## Install（おすすめ・DMG）
 
-- macOS（Apple Silicon 推奨）
-- Node.js 20+
-- [Ollama](https://ollama.com)
-- 音声入力を使う場合は **Chrome** 系ブラウザ推奨
+ビルド環境がなくても、**DMG だけダウンロードすればアプリは使えます。**
 
-## Setup
+1. [Releases](https://github.com/akit37/Plamo3Translate-Desktop/releases) から最新の  
+   `PLaMo3Translate-Desktop_*_aarch64.dmg` をダウンロード
+2. DMG を開き、`PLaMo3Translate-Desktop.app` を Applications などへコピー
+3. 初回は Gatekeeper で止められることがあるので、**右クリック → 開く**
+4. 別途 **Ollama** を入れ、翻訳モデルを取得する（次節）
 
-### 1. Ollama とモデル
+> いまのアプリは、起動時にモデルを自動ダウンロードしません。  
+> Ollama 側で一度 `ollama pull` しておけば、以降はオフラインでも翻訳できます。
+
+### Ollama とモデル（必須・初回のみ）
 
 ```bash
 brew install ollama
@@ -38,37 +42,48 @@ brew services start ollama
 ollama pull hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M
 ```
 
-モデルカード・配布物:
+モデルカード: [pfnet/plamo-3-translate-2b-GGUF](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF)
 
-- [pfnet/plamo-3-translate-2b-GGUF](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF)
-- より大きいモデルが必要な場合は、同系列の 8B など GGUF を同様に `ollama pull` してください
+Hugging Face 側で PLaMo Community License への同意が求められる場合があります。
 
-Hugging Face 側で PLaMo Community License への同意が求められる場合があります。取得できないときは、モデルカードの手順に従って GGUF を用意し、Ollama に取り込んでください。
+## Requirements
 
-### 2. このアプリ
+| 使い方 | 必要なもの |
+| --- | --- |
+| DMG から使う | macOS（Apple Silicon 推奨）、Ollama、上記モデル |
+| ソースから開発／ビルド | 上記に加え Node.js 20+、Rust |
+
+音声入力は **Chrome** 系が安定です（ブラウザ開発時）。アプリ（WebView）でも環境によって差があります。
+
+## Develop from source
 
 ```bash
 git clone https://github.com/akit37/Plamo3Translate-Desktop.git
 cd Plamo3Translate-Desktop
 npm install
-npm run dev
 ```
 
-ブラウザで表示された URL（通常 `http://127.0.0.1:5173/`）を開きます。
-
-開発サーバは `/ollama` を `http://127.0.0.1:11434` にプロキシします。
+Rust（Tauri 用）:
 
 ```bash
-npm run build    # 本番ビルド
-npm run preview  # ビルド結果の確認
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
 ```
+
+```bash
+npm run tauri:dev     # デスクトップ開発（別途 npm run dev は不要）
+npm run tauri:build   # 配布用 .app / .dmg を作成
+npm run dev           # ブラウザのみ
+```
+
+`tauri:build` の成果物は、環境によって `src-tauri/target/release/bundle/` 配下に出ます。
 
 ## Usage notes
 
 - 既定モデル名: `hf.co/pfnet/plamo-3-translate-2b-GGUF:Q4_K_M`
-- Ollama が起動していない／モデル未取得の場合は画面上部のステータスに表示されます
-- 逐次通訳の区切りは「文末・短い無音・先頭フレーズの安定」を組み合わせています。Web Speech の挙動によって体感は変わります
-- 「停止／開始」では履歴を残します。「クリア」またはページの再読み込みで消えます
+- Ollama 未起動／モデル未取得のときは、画面上部のステータスに表示されます
+- 逐次通訳の区切りは「文末・短い無音・先頭フレーズの安定」を組み合わせています
+- 「停止／開始」では履歴を残します。「クリア」または再読み込みで消えます
 
 ## Built with PLaMo（表示義務）
 
@@ -107,7 +122,7 @@ PLaMo 公式: https://plamo.preferredai.jp/
 - [PLaMo](https://plamo.preferredai.jp/) / Preferred Networks
 - [Ollama](https://ollama.com)
 - [llama.cpp](https://github.com/ggerganov/llama.cpp)（GGUF エコシステム）
-- Vite / React
+- [Tauri](https://tauri.app) / Vite / React
 
 ## Application source license
 
