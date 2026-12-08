@@ -124,9 +124,9 @@ PLaMo 公式: https://plamo.preferredai.jp/
 - [llama.cpp](https://github.com/ggerganov/llama.cpp)（GGUF エコシステム）
 - [Tauri](https://tauri.app) / Vite / React
 
-## Application source license
+## License
 
-このリポジトリの **アプリケーションコード**（UI・スクリプト）のライセンスは、リポジトリルートの `LICENSE` に従います。`LICENSE` が未追加の場合は、利用前にリポジトリ所有者に確認してください。
+本リポジトリのアプリケーションコードは [Apache License 2.0](LICENSE) です（Copyright 2026 akit37）。第三者の部品・モデル・素材（PLaMo など）は、それぞれの元データの条件に従ってください。
 
 **PLaMo モデル自体はこのリポジトリのライセンスでは再許諾されません。** モデルの取得・利用・再配布は常に PLaMoコミュニティライセンス契約に従ってください。
 
